@@ -1,7 +1,7 @@
 {
   "name": "Herramientas PDF - Suite Local",
   "short_name": "PDF Tools",
-  "description": "Suite de herramientas PDF segura y privada: Unir, Dividir, Organizar, Editar y Convertir a Imágenes. Procesamiento 100% local y sin conexión.",
+  "description": "Suite de herramientas PDF segura y privada: Unir, Dividir, Organizar, Editar, Comprimir, Limpiar Metadatos y Convertir a Imágenes. Procesamiento 100% local y sin conexión.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

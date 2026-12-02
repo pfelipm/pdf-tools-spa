@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'pdftools-v3.0.0-beta.21';
+const CACHE_VERSION = 'pdftools-v3.0.0';
 
 const APP_SHELL = [
     './',

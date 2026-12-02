@@ -4,10 +4,7 @@
 
 **Una suite completa de herramientas PDF privada, instalable (PWA) y 100 % local en tu navegador.**
 
-### 🌐 Acceso temporal a esta versión 3.0 (Beta): [pfelipm.github.io/pdf-tools-spa](https://pfelipm.github.io/pdf-tools-spa)
-
-> [!IMPORTANT]
-> 🧪 **Release `v3.0` en fase beta:** Para probar esta nueva versión utiliza temporalmente **[https://pfelipm.github.io/pdf-tools-spa](https://pfelipm.github.io/pdf-tools-spa)**. El dominio de producción ([pdftools.pablofelip.online](https://pdftools.pablofelip.online)) mantiene por ahora la versión estable `2.0` hasta finalizar el periodo de pruebas.
+### 🌐 Accede a la aplicación: [pdftools.pablofelip.online](https://pdftools.pablofelip.online)
 
 > Esta aplicación es la evolución web (Single Page Application / PWA) de la extensión para Chrome **[PDF Tools](https://github.com/pfelipm/pdf-tools)**.
 
