@@ -1851,26 +1851,43 @@
         window.addEventListener('drop', (e) => e.preventDefault());
 
         async function embedImageFileInPdf(pdfDoc, file) {
-            const isJpeg = file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
-            const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
-            if (isJpeg) return pdfDoc.embedJpg(await file.arrayBuffer());
-            if (isPng) return pdfDoc.embedPng(await file.arrayBuffer());
+            const buffer = await file.arrayBuffer();
+            const bytes = new Uint8Array(buffer);
+            const isRealJpeg = bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+            const isRealPng = bytes.length >= 8
+                && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47
+                && bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A;
 
-            // Convert WebP / BMP / GIF clipboard or web images to PNG via offscreen canvas
-            const bitmapUrl = URL.createObjectURL(file);
+            if (isRealJpeg) {
+                try { return await pdfDoc.embedJpg(buffer); } catch (_) {}
+            }
+            if (isRealPng) {
+                try { return await pdfDoc.embedPng(buffer); } catch (_) {}
+            }
+
+            // Fallback: re-encode WebP/BMP/GIF or misnamed/atypical images via browser decoder + canvas
+            const fileName = file.name || 'imagen';
+            const sniffBlob = new Blob([buffer]);
+            const bitmapUrl = URL.createObjectURL(sniffBlob);
             try {
                 const imgEl = await new Promise((resolve, reject) => {
                     const im = new Image();
                     im.onload = () => resolve(im);
-                    im.onerror = reject;
+                    im.onerror = () => reject(new Error(`No se pudo leer la imagen «${fileName}»: el archivo está dañado o su formato no es compatible.`));
                     im.src = bitmapUrl;
                 });
                 const cvs = document.createElement('canvas');
                 cvs.width = imgEl.naturalWidth || imgEl.width;
                 cvs.height = imgEl.naturalHeight || imgEl.height;
+                if (!cvs.width || !cvs.height) {
+                    throw new Error(`No se pudo leer la imagen «${fileName}»: dimensiones no válidas.`);
+                }
                 cvs.getContext('2d').drawImage(imgEl, 0, 0);
-                const pngBlob = await new Promise((r) => cvs.toBlob(r, 'image/png'));
-                return pdfDoc.embedPng(await pngBlob.arrayBuffer());
+                const pngBlob = await new Promise((resolve) => cvs.toBlob(resolve, 'image/png'));
+                if (!pngBlob) {
+                    throw new Error(`No se pudo convertir la imagen «${fileName}» a PNG.`);
+                }
+                return await pdfDoc.embedPng(await pngBlob.arrayBuffer());
             } finally {
                 URL.revokeObjectURL(bitmapUrl);
             }
@@ -4688,7 +4705,7 @@
         mergeDropZone.addEventListener('drop', (e) => { e.preventDefault(); mergeDropZone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:border-blue-400', 'dark:bg-gray-700'); handleMergeFiles(e.dataTransfer.files); });
 
         async function handleMergeFiles(files) {
-            const validFiles = Array.from(files).filter(f => isPdfFile(f) || (f.type && f.type.startsWith('image/')));
+            const validFiles = Array.from(files).filter(f => isPdfFile(f) || (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
             for (const file of validFiles) {
                 let pageCount = 1;
                 const isPdf = isPdfFile(file);
@@ -4734,10 +4751,12 @@
 
         mergeBtn.onclick = async () => {
             showProgress('Uniendo...', 0);
+            let currentFileName = '';
             try {
                 const mergedPdf = await PDFDocument.create();
                 for(let i=0; i<mergeFiles.length; i++) {
                     const item = mergeFiles[i];
+                    currentFileName = item.file.name || `archivo #${i + 1}`;
                     showProgress(`Procesando ${item.file.name}...`, (i/mergeFiles.length)*90);
                     if(item.isImage) {
                         const page = mergedPdf.addPage();
@@ -4765,7 +4784,15 @@
 
                 hideProgress();
                 mergeSuccessModal.showModal();
-            } catch(e) { console.error(e); alert('Error al unir'); } finally { hideProgress(); }
+            } catch(e) {
+                console.error(e);
+                const msg = (e && typeof e.message === 'string' && e.message.startsWith('No se pudo'))
+                    ? e.message
+                    : (currentFileName
+                        ? `No se pudo procesar «${currentFileName}»: comprueba que el archivo no esté dañado o protegido con contraseña.`
+                        : 'Error al unir los archivos.');
+                alert(msg);
+            } finally { hideProgress(); }
         };
 
 
@@ -7343,7 +7370,7 @@
         // ==========================================
         // VERSIÓN Y MÓDULO PWA (OFFLINE + ACTUALIZACIÓN)
         // ==========================================
-        const APP_VERSION = 'v3.0.1';
+        const APP_VERSION = 'v3.0.2';
         const APP_BUILD_DATE = '02/12/2026';
 
         const versionBadge = document.getElementById('app-version-badge');
