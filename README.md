@@ -84,8 +84,8 @@ Ambas ediciones comparten el mismo principio de privacidad local, adaptándose a
 
 *   **HTML5 / JavaScript (ES6+):** Arquitectura *Single-File SPA* en Vanilla JS sin *frameworks* ni pasos de compilación, utilizando elementos nativos modernos (`<dialog>`, `Popover API`, `CompressionStream` / `DecompressionStream`).
 *   **PWA & Seguridad:** `Web App Manifest`, `Service Worker` con estrategia *Cache-First* offline y verificación criptográfica *Subresource Integrity* (`SRI`) en dependencias externas.
-*   **Tailwind CSS (`3.4.17`):** Diseño responsivo, adaptable a contenedores y con soporte de modo oscuro.
-*   **PDF.js (`3.11.174`):** Renderizado de páginas en alta densidad de píxeles y generación perezosa de miniaturas.
+*   **Tailwind CSS (`3.4.17`):** CSS compilado estáticamente e incrustado en el documento (sin dependencia Play CDN en tiempo de ejecución), diseño responsivo adaptable a contenedores y modo oscuro.
+*   **PDF.js (`4.10.38`):** Renderizado de páginas en alta densidad de píxeles, carga ESM segura (`isEvalSupported: false`) y generación perezosa de miniaturas.
 *   **pdf-lib (`1.17.1`):** Manipulación estructural de documentos PDF, optimización selectiva de flujos de imagen, gestión de capas `/PieceInfo` y limpieza de metadatos.
 *   **Fabric.js (`5.3.1`):** Lienzo vectorial interactivo del editor visual, trazos a mano alzada, resaltadores, rúbricas y serialización de objetos re-editables.
 *   **JSZip (`3.10.1`):** Empaquetado local en archivos `.zip` para descargas múltiples.

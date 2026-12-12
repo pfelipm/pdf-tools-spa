@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'pdftools-v3.0.2';
+const CACHE_VERSION = 'pdftools-v3.0.3';
 
 const APP_SHELL = [
     './',
@@ -10,17 +10,13 @@ const APP_SHELL = [
 ];
 
 const CORS_CDN_ASSETS = [
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs',
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs',
     'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js',
     'https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js'
-];
-
-const NO_CORS_CDN_ASSETS = [
-    'https://cdn.tailwindcss.com/3.4.17'
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,18 +31,11 @@ self.addEventListener('install', (event) => {
             await cache.put(path, res);
         }));
 
-        // 2. Precache CORS-enabled CDN scripts so SRI verification works offline
+        // 2. Precache CORS-enabled CDN scripts/modules so SRI verification works offline
         await Promise.all(CORS_CDN_ASSETS.map(async (url) => {
             const req = new Request(url, { mode: 'cors', credentials: 'omit' });
             const res = await fetch(req);
             if (!res.ok) throw new Error(`Failed to cache CORS asset ${url}: ${res.status}`);
-            await cache.put(url, res);
-        }));
-
-        // 3. Precache opaque CDN scripts that do not send CORS headers (Tailwind Play CDN)
-        await Promise.all(NO_CORS_CDN_ASSETS.map(async (url) => {
-            const req = new Request(url, { mode: 'no-cors' });
-            const res = await fetch(req);
             await cache.put(url, res);
         }));
     })());
