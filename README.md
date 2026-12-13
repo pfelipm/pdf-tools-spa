@@ -96,6 +96,8 @@ Ambas ediciones comparten el mismo principio de privacidad local, adaptándose a
 
 Este proyecto ha sido creado y es mantenido por **[Pablo Felip](https://www.linkedin.com/in/pfelipm/)**.
 
+Agradecimiento especial a **[Sergio Ibáñez Laborda](https://www.linkedin.com/in/sergioibanezlaborda/)** por su aviso responsable en materia de seguridad y dependencias.
+
 ## 📄 Licencia
 
 Este proyecto está distribuido bajo la licencia **GNU AGPL v3.0**. Consulta el archivo **[LICENSE](LICENSE)** para más detalles.
