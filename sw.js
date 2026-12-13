@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'pdftools-v3.0.3';
+const CACHE_VERSION = 'pdftools-v3.0.4';
 
 const APP_SHELL = [
     './',
@@ -6,7 +6,8 @@ const APP_SHELL = [
     './manifest.json',
     './icons/icon.svg',
     './icons/icon-192.png',
-    './icons/icon-512.png'
+    './icons/icon-512.png',
+    './icons/avatar.webp'
 ];
 
 const CORS_CDN_ASSETS = [
